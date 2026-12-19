@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 /**
  * Proporciona métodos estáticos para validar y convertir datos de entrada.
@@ -352,5 +354,16 @@ public final class Validador {
         }
         rutFormateado.append('-').append(verificador);
         return rutFormateado.toString();
+    }
+
+    /**
+     * Formatea un monto con separadores de miles según la configuración de
+     * Chile.
+     *
+     * @param monto monto que se formateará
+     * @return monto con puntos como separadores de miles
+     */
+    public static String formatearMonto(long monto) {
+        return NumberFormat.getIntegerInstance(Locale.of("es", "CL")).format(monto);
     }
 }

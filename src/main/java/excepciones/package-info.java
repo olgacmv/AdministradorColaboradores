@@ -13,7 +13,7 @@
  *   <li>{@link excepciones.Validador}: valida y convierte textos, números y fechas; incluye
  *       {@code contieneSoloLetrasYEspacios}, {@code validarSoloLetras},
  *       {@code validarTextoAlfanumerico}, {@code validarRut}, {@code formatearRut}
- *       y {@code parsearSiNo}.</li>
+ *       {@code formatearMonto} y {@code parsearSiNo}.</li>
  * </ul>
  *
  * <p>Para extender la librería, otro proyecto puede crear sus propias
