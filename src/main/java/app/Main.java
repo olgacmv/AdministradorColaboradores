@@ -26,6 +26,7 @@ public final class Main {
         casosLibreria();
         casosColaborador();
         casosEmpresa();
+        casosDemostraciones();
         Empresa empresa = crearEmpresaConDatosDeEjemplo();
         new Menu(empresa).iniciar();
     }
@@ -286,5 +287,19 @@ public final class Main {
         List<Colaborador> activos = empresa.getActivos();
         activos.clear();
         System.out.println("Activos en la empresa tras limpiar la copia: " + empresa.getActivos().size());
+    }
+
+    private static void casosDemostraciones() {
+        System.out.println("--- Caso 34: errores lógicos ---");
+        DemostracionErrores.demostrarErroresLogicos();
+
+        System.out.println("--- Caso 35: excepción frente a otros errores ---");
+        DemostracionErrores.demostrarExcepcionVsError();
+
+        System.out.println("--- Caso 36: captura genérica frente a específica ---");
+        DemostracionErrores.compararCapturaGenericaYEspecifica();
+
+        System.out.println("--- Caso 37: orden de try/catch/finally ---");
+        DemostracionErrores.demostrarOrdenTryCatchFinally();
     }
 }
