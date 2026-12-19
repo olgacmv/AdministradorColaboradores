@@ -12,10 +12,10 @@ public final class Validador {
 
     // ===== ATRIBUTOS =====
 
-    // El modo estricto rechaza fechas inexistentes como 31/02/2026, en vez de
-    // convertirlas en otra fecha; el modo estricto requiere "uuuu" para el año.
+    // La consigna del examen pide el formato DD-MM-YYYY.
+    // El modo estricto rechaza fechas inexistentes como 31-02-2026; requiere "uuuu" para el año.
     private static final DateTimeFormatter FORMATO_FECHA =
-            DateTimeFormatter.ofPattern("dd/MM/uuuu")
+            DateTimeFormatter.ofPattern("dd-MM-uuuu")
                     .withResolverStyle(ResolverStyle.STRICT);
 
     // ===== CONSTRUCTORES =====
@@ -80,6 +80,32 @@ public final class Validador {
         StringBuilder textoNormalizado = new StringBuilder();
         for (int i = 0; i < textoValidado.length(); i++) {
             char caracter = textoValidado.charAt(i);
+            if (caracter != ' ' || textoNormalizado.length() == 0
+                    || textoNormalizado.charAt(textoNormalizado.length() - 1) != ' ') {
+                textoNormalizado.append(caracter);
+            }
+        }
+        return textoNormalizado.toString();
+    }
+
+    /**
+     * Valida texto compuesto únicamente por letras, dígitos y espacios, y
+     * reduce los espacios repetidos a uno.
+     *
+     * @param texto texto que se validará
+     * @param campo nombre del campo para el mensaje de error
+     * @return texto normalizado, sin espacios en los extremos ni repeticiones
+     * @throws DatoInvalidoException si el texto está vacío o contiene caracteres no permitidos
+     */
+    public static String validarTextoAlfanumerico(String texto, String campo) {
+        String textoValidado = validarTextoObligatorio(texto, campo);
+        StringBuilder textoNormalizado = new StringBuilder();
+        for (int i = 0; i < textoValidado.length(); i++) {
+            char caracter = textoValidado.charAt(i);
+            if (!Character.isLetter(caracter) && !Character.isDigit(caracter) && caracter != ' ') {
+                throw new DatoInvalidoException("El campo " + campo
+                        + " solo puede contener letras, dígitos y espacios. Se ingresó: '" + texto + "'");
+            }
             if (caracter != ' ' || textoNormalizado.length() == 0
                     || textoNormalizado.charAt(textoNormalizado.length() - 1) != ' ') {
                 textoNormalizado.append(caracter);
@@ -167,6 +193,26 @@ public final class Validador {
     }
 
     /**
+     * Convierte una respuesta afirmativa o negativa a un valor booleano.
+     *
+     * @param texto respuesta que se interpretará
+     * @return true para S y false para N, sin distinguir mayúsculas
+     * @throws DatoInvalidoException si la respuesta no es S o N
+     */
+    public static boolean parsearSiNo(String texto) {
+        if (texto != null) {
+            String respuesta = texto.trim();
+            if (respuesta.equalsIgnoreCase("S")) {
+                return true;
+            }
+            if (respuesta.equalsIgnoreCase("N")) {
+                return false;
+            }
+        }
+        throw new DatoInvalidoException("Responda S o N.");
+    }
+
+    /**
      * Valida que el valor no sea nulo y sea mayor que cero.
      *
      * @param valor valor que se validará
@@ -180,7 +226,7 @@ public final class Validador {
     }
 
     /**
-     * Valida y convierte una fecha en formato {@code DD/MM/YYYY}.
+     * Valida y convierte una fecha en formato {@code DD-MM-YYYY}.
      *
      * @param texto fecha que se convertirá
      * @return fecha convertida
@@ -188,18 +234,18 @@ public final class Validador {
      */
     public static LocalDate parsearFecha(String texto) {
         if (texto == null || texto.isBlank()) {
-            throw new FechaInvalidaException("La fecha es obligatoria. Use el formato DD/MM/YYYY.");
+            throw new FechaInvalidaException("La fecha es obligatoria. Use el formato DD-MM-YYYY.");
         }
         try {
             return LocalDate.parse(texto.trim(), FORMATO_FECHA);
         } catch (DateTimeParseException e) {
             throw new FechaInvalidaException(
-                    "La fecha '" + texto + "' no es válida. Use una fecha real con el formato DD/MM/YYYY.", e);
+                    "La fecha '" + texto + "' no es válida. Use una fecha real con el formato DD-MM-YYYY.", e);
         }
     }
 
     /**
-     * Formatea una fecha como {@code dd/MM/yyyy}.
+     * Formatea una fecha como {@code dd-MM-yyyy}.
      *
      * @param fecha fecha que se formateará
      * @return fecha formateada
@@ -209,6 +255,102 @@ public final class Validador {
         if (fecha == null) {
             throw new FechaInvalidaException("La fecha es obligatoria.");
         }
-        return fecha.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        return fecha.format(FORMATO_FECHA);
+    }
+
+    /**
+     * Valida un RUT chileno sin puntos ni guion y normaliza su verificador a
+     * mayúscula.
+     *
+     * @param texto RUT que se validará
+     * @return RUT normalizado, compuesto por el cuerpo y el dígito verificador
+     * @throws DatoInvalidoException si el texto es nulo o está en blanco
+     * @throws RutInvalidoException si el formato o el dígito verificador no son válidos
+     */
+    public static String validarRut(String texto) {
+        String rut = validarTextoObligatorio(texto, "RUT");
+        if (rut.contains(".") || rut.contains("-")) {
+            throw new RutInvalidoException(
+                    "Ingrese el RUT sin puntos ni guion, por ejemplo 123456785.");
+        }
+        if (rut.length() != 8 && rut.length() != 9) {
+            throw new RutInvalidoException("El RUT debe tener 8 o 9 caracteres.");
+        }
+
+        String rutNormalizado = rut.toUpperCase();
+        String cuerpo = rutNormalizado.substring(0, rutNormalizado.length() - 1);
+        for (int i = 0; i < cuerpo.length(); i++) {
+            if (cuerpo.charAt(i) < '0' || cuerpo.charAt(i) > '9') {
+                throw new RutInvalidoException("El cuerpo del RUT debe contener solo dígitos.");
+            }
+        }
+        // Se rechazan RUT como 000000000 o 012345674, con verificador válido pero inexistentes.
+        if (cuerpo.charAt(0) == '0') {
+            throw new RutInvalidoException("El RUT no puede comenzar con 0.");
+        }
+
+        char verificador = rutNormalizado.charAt(rutNormalizado.length() - 1);
+        if ((verificador < '0' || verificador > '9') && verificador != 'K') {
+            throw new RutInvalidoException("El dígito verificador debe ser un dígito o K.");
+        }
+        if (verificador != calcularDigitoVerificador(cuerpo)) {
+            throw new RutInvalidoException(
+                    "El dígito verificador no es válido para el RUT ingresado.");
+        }
+        return rutNormalizado;
+    }
+
+    /**
+     * Calcula el dígito verificador del cuerpo de un RUT usando módulo 11.
+     *
+     * @param cuerpo cuerpo numérico del RUT
+     * @return dígito verificador calculado
+     */
+    private static char calcularDigitoVerificador(String cuerpo) {
+        int suma = 0;
+        int factor = 2;
+        // Se recorren los dígitos desde la derecha hacia la izquierda.
+        for (int i = cuerpo.length() - 1; i >= 0; i--) {
+            // Cada dígito se multiplica por el factor correspondiente.
+            suma += (cuerpo.charAt(i) - '0') * factor;
+            // Los factores avanzan de 2 a 7 y luego vuelven a 2.
+            factor++;
+            if (factor > 7) {
+                factor = 2;
+            }
+        }
+        // Se obtiene el complemento a 11 del resto de la suma.
+        int resultado = 11 - (suma % 11);
+        // En módulo 11, 11 se representa como 0 y 10 como K.
+        if (resultado == 11) {
+            return '0';
+        }
+        if (resultado == 10) {
+            return 'K';
+        }
+        return (char) ('0' + resultado);
+    }
+
+    /**
+     * Formatea un RUT normalizado como XX.XXX.XXX-X.
+     *
+     * @param rutNormalizado RUT con cuerpo numérico y verificador
+     * @return RUT con puntos de miles y guion antes del verificador
+     * @throws DatoInvalidoException si el RUT es nulo o está en blanco
+     * @throws RutInvalidoException si el RUT normalizado no es válido
+     */
+    public static String formatearRut(String rutNormalizado) {
+        String rutValidado = validarRut(rutNormalizado);
+        String cuerpo = rutValidado.substring(0, rutValidado.length() - 1);
+        char verificador = rutValidado.charAt(rutValidado.length() - 1);
+        StringBuilder rutFormateado = new StringBuilder();
+        for (int i = 0; i < cuerpo.length(); i++) {
+            if (i > 0 && (cuerpo.length() - i) % 3 == 0) {
+                rutFormateado.append('.');
+            }
+            rutFormateado.append(cuerpo.charAt(i));
+        }
+        rutFormateado.append('-').append(verificador);
+        return rutFormateado.toString();
     }
 }

@@ -2,7 +2,7 @@ package excepciones;
 
 /**
  * Indica que una fecha no existe o no tiene el formato esperado
- * {@code DD/MM/YYYY}.
+ * {@code DD-MM-YYYY}.
  */
 public class FechaInvalidaException extends ExcepcionNegocio {
 
