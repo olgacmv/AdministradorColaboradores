@@ -20,6 +20,7 @@ public final class Colaborador extends Persona {
     private static final int PORCENTAJE_SALUD = 7;
     private static final int PORCENTAJE_AFP = 10;
     private static final int EDAD_MINIMA_INGRESO = 18;
+    private static final int EDAD_MAXIMA = 100;
 
     private final LocalDate fechaIngreso;
     private String cargo;
@@ -48,23 +49,73 @@ public final class Colaborador extends Persona {
     public Colaborador(String rut, String nombre, String apellidoPaterno, String apellidoMaterno,
                        Genero genero, LocalDate fechaNacimiento, LocalDate fechaIngreso,
                        String cargo, String departamento, int sueldoBase) {
-        super(rut, nombre, apellidoPaterno, apellidoMaterno, genero, fechaNacimiento);
+        super(rut, nombre, apellidoPaterno, apellidoMaterno, genero,
+                validarYDevolverFechaNacimiento(fechaNacimiento));
         if (fechaIngreso == null) {
             throw new FechaInvalidaException("La fecha de ingreso es obligatoria.");
         }
         if (fechaIngreso.isAfter(LocalDate.now())) {
             throw new FechaInvalidaException("La fecha de ingreso no puede ser futura.");
         }
-        if (getFechaNacimiento().plusYears(EDAD_MINIMA_INGRESO).isAfter(fechaIngreso)) {
-            throw new FechaInvalidaException(
-                    "El colaborador debe tener al menos 18 años a la fecha de ingreso.");
-        }
+        validarEdadIngreso(getFechaNacimiento(), fechaIngreso);
         this.fechaIngreso = fechaIngreso;
         this.cargo = Validador.validarTextoAlfanumerico(cargo, "cargo");
         this.departamento = Validador.validarTextoAlfanumerico(departamento, "departamento");
         Validador.validarPositivo(sueldoBase, "sueldo base");
         this.sueldoBase = sueldoBase;
         this.activo = true;
+    }
+
+    private static LocalDate validarYDevolverFechaNacimiento(LocalDate fechaNacimiento) {
+        validarFechaNacimiento(fechaNacimiento);
+        return fechaNacimiento;
+    }
+
+    /**
+     * Valida que la fecha de nacimiento corresponda a una persona de al menos
+     * 18 y no más de 100 años. Sin esta validación, un menor de 18 años no
+     * podría tener ninguna fecha de ingreso válida (debería ser futura) y el
+     * menú pediría la fecha de ingreso sin fin.
+     *
+     * @param fechaNacimiento fecha de nacimiento
+     * @throws FechaInvalidaException si la fecha es nula, futura, menor de edad o supera la edad máxima
+     */
+    public static void validarFechaNacimiento(LocalDate fechaNacimiento) {
+        if (fechaNacimiento == null) {
+            throw new FechaInvalidaException("La fecha de nacimiento es obligatoria.");
+        }
+        LocalDate hoy = LocalDate.now();
+        if (fechaNacimiento.isAfter(hoy)) {
+            throw new FechaInvalidaException("La fecha de nacimiento no puede ser futura.");
+        }
+        if (fechaNacimiento.plusYears(EDAD_MINIMA_INGRESO).isAfter(hoy)) {
+            throw new FechaInvalidaException("El colaborador debe tener al menos 18 años.");
+        }
+        if (fechaNacimiento.plusYears(EDAD_MAXIMA).isBefore(hoy)) {
+            throw new FechaInvalidaException("La fecha de nacimiento no es válida: la edad supera los "
+                    + EDAD_MAXIMA + " años.");
+        }
+    }
+
+    /**
+     * Valida la edad mínima al ingreso. Es public static para que el menú
+     * pueda validar la fecha de ingreso apenas se ingresa, sin duplicar la regla.
+     *
+     * @param fechaNacimiento fecha de nacimiento
+     * @param fechaIngreso fecha de ingreso
+     * @throws FechaInvalidaException si las fechas son nulas o no se cumple la edad mínima
+     */
+    public static void validarEdadIngreso(LocalDate fechaNacimiento, LocalDate fechaIngreso) {
+        if (fechaNacimiento == null) {
+            throw new FechaInvalidaException("La fecha de nacimiento es obligatoria.");
+        }
+        if (fechaIngreso == null) {
+            throw new FechaInvalidaException("La fecha de ingreso es obligatoria.");
+        }
+        if (fechaNacimiento.plusYears(EDAD_MINIMA_INGRESO).isAfter(fechaIngreso)) {
+            throw new FechaInvalidaException(
+                    "El colaborador debe tener al menos 18 años a la fecha de ingreso.");
+        }
     }
 
     // ===== MÉTODOS =====

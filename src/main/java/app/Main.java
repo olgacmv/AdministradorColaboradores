@@ -2,13 +2,17 @@ package app;
 
 import colaboradores.Colaborador;
 import colaboradores.ColaboradorInactivoException;
+import colaboradores.ColaboradorNoEncontradoException;
+import colaboradores.Empresa;
 import colaboradores.Genero;
 import colaboradores.Persona;
+import colaboradores.RutDuplicadoException;
 import excepciones.DatoInvalidoException;
 import excepciones.FechaInvalidaException;
 import excepciones.RutInvalidoException;
 import excepciones.Validador;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Ejecuta casos de demostración de la librería de validación.
@@ -21,6 +25,9 @@ public final class Main {
     public static void main(String[] args) {
         casosLibreria();
         casosColaborador();
+        casosEmpresa();
+        Empresa empresa = crearEmpresaConDatosDeEjemplo();
+        new Menu(empresa).iniciar();
     }
 
     private static void casosLibreria() {
@@ -187,5 +194,97 @@ public final class Main {
         System.out.println("Salud: " + sueldoLimite.calcularDescuentoSalud());
         System.out.println("AFP: " + sueldoLimite.calcularDescuentoAfp());
         System.out.println("Líquido: " + sueldoLimite.calcularSueldoLiquido());
+
+        System.out.println("--- Caso 31: fecha de nacimiento para menor de edad ---");
+        try {
+            Colaborador.validarFechaNacimiento(LocalDate.now().minusYears(16));
+        } catch (FechaInvalidaException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        System.out.println("--- Caso 32: fecha de nacimiento con más de 100 años ---");
+        try {
+            Colaborador.validarFechaNacimiento(Validador.parsearFecha("01-01-1800"));
+        } catch (FechaInvalidaException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        System.out.println("--- Caso 33: edad mínima aceptada ---");
+        Colaborador.validarFechaNacimiento(LocalDate.now().minusYears(18));
+        System.out.println("Edad mínima aceptada");
+    }
+
+    private static Empresa crearEmpresaConDatosDeEjemplo() {
+        Empresa empresa = new Empresa();
+        empresa.agregar(new Colaborador("187654327", "Camila", "Rojas", "Mella",
+                Genero.FEMENINO, LocalDate.of(1992, 4, 12), LocalDate.of(2018, 3, 5),
+                "Analista de Datos", "Tecnología", 850000));
+        empresa.agregar(new Colaborador("16543210K", "Diego", "Muñoz", "Pérez",
+                Genero.MASCULINO, LocalDate.of(1987, 9, 20), LocalDate.of(2015, 6, 1),
+                "Jefe de Operaciones", "Operaciones", 1200000));
+        empresa.agregar(new Colaborador("201234565", "Valentina", "Soto", "Lagos",
+                Genero.FEMENINO, LocalDate.of(1998, 1, 8), LocalDate.of(2020, 2, 10),
+                "Diseñadora", "Marketing", 780000));
+        empresa.agregar(new Colaborador("219876548", "Matías", "Vega", "Silva",
+                Genero.MASCULINO, LocalDate.of(1995, 11, 3), LocalDate.of(2019, 8, 12),
+                "Técnico de Soporte", "Tecnología", 690000));
+        empresa.agregar(new Colaborador("156789011", "Andrea", "Pino", "Castro",
+                Genero.FEMENINO, LocalDate.of(1980, 7, 25), LocalDate.of(2010, 4, 1),
+                "Contadora", "Finanzas", 1100000));
+        empresa.agregar(new Colaborador("173456786", "Tomás", "Fuentes", "Reyes",
+                Genero.OTRO, LocalDate.of(2000, 2, 14), LocalDate.of(2022, 5, 16),
+                "Asistente Administrativo", "Administración", 620000));
+        empresa.desactivar("219876548");
+        empresa.desactivar("173456786");
+        return empresa;
+    }
+
+    private static void casosEmpresa() {
+        System.out.println("--- Caso 25: empresa de ejemplo ---");
+        Empresa empresa = crearEmpresaConDatosDeEjemplo();
+        System.out.println("Total: " + empresa.cantidad());
+        System.out.println("Activos: " + empresa.getActivos().size());
+        for (int i = 0; i < empresa.getActivos().size(); i++) {
+            System.out.println(empresa.getActivos().get(i).getResumen());
+        }
+        System.out.println("Inactivos: " + empresa.getInactivos().size());
+        for (int i = 0; i < empresa.getInactivos().size(); i++) {
+            System.out.println(empresa.getInactivos().get(i).getResumen());
+        }
+
+        System.out.println("--- Caso 26: agregar RUT repetido ---");
+        try {
+            empresa.agregar(new Colaborador("187654327", "Camila", "Rojas", "Mella",
+                    Genero.FEMENINO, LocalDate.of(1992, 4, 12), LocalDate.of(2018, 3, 5),
+                    "Analista de Datos", "Tecnología", 850000));
+        } catch (RutDuplicadoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        System.out.println("--- Caso 27: buscar RUT no registrado ---");
+        try {
+            empresa.buscarPorRut("198765430");
+        } catch (ColaboradorNoEncontradoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        System.out.println("--- Caso 28: desactivar colaborador activo ---");
+        String rutDesactivado = empresa.getActivos().get(0).getRut();
+        empresa.desactivar(rutDesactivado);
+        System.out.println("Activos: " + empresa.getActivos().size());
+        System.out.println("Inactivos: " + empresa.getInactivos().size());
+        System.out.println("Total: " + empresa.cantidad());
+
+        System.out.println("--- Caso 29: desactivar nuevamente ---");
+        try {
+            empresa.desactivar(rutDesactivado);
+        } catch (ColaboradorInactivoException e) {
+            System.out.println("Error esperado: " + e.getMessage());
+        }
+
+        System.out.println("--- Caso 30: proteger el encapsulamiento ---");
+        List<Colaborador> activos = empresa.getActivos();
+        activos.clear();
+        System.out.println("Activos en la empresa tras limpiar la copia: " + empresa.getActivos().size());
     }
 }
