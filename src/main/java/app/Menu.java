@@ -204,7 +204,7 @@ public class Menu {
                     + Validador.formatearRut(rut) + ".");
         }
 
-        String nombre = leerSoloLetras("Nombre: ", "nombre");
+        String nombre = leerSoloLetras("Nombre(s) (sin apellidos): ", "nombre");
         String apellidoPaterno = leerSoloLetras("Apellido paterno: ", "apellido paterno");
         String apellidoMaterno = leerSoloLetras("Apellido materno: ", "apellido materno");
         Genero genero = leerGenero();

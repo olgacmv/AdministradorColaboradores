@@ -64,14 +64,14 @@ public final class Validador {
     }
 
     /**
-     * Valida que el titular contenga únicamente letras y espacios.
+     * Valida que el titular contenga al menos dos caracteres y únicamente letras y espacios.
      * Solo se admiten letras (incluidas tildes y ñ) y espacios; se rechazan
      * apóstrofos y guiones. Los espacios repetidos se dejan en uno.
      *
      * @param texto texto que se validará
      * @param campo nombre del campo para el mensaje de error
      * @return texto sin espacios en los extremos y con los espacios repetidos reducidos
-     * @throws DatoInvalidoException si el texto está vacío o contiene caracteres que no son letras ni espacios
+     * @throws DatoInvalidoException si el texto tiene menos de dos caracteres o contiene caracteres que no son letras ni espacios
      */
     public static String validarSoloLetras(String texto, String campo) {
         String textoValidado = validarTextoObligatorio(texto, campo);
@@ -87,17 +87,21 @@ public final class Validador {
                 textoNormalizado.append(caracter);
             }
         }
+        if (textoNormalizado.length() < 2) {
+            throw new DatoInvalidoException("El campo " + campo
+                    + " debe tener al menos 2 caracteres. Se ingresó: '" + texto + "'");
+        }
         return textoNormalizado.toString();
     }
 
     /**
-     * Valida texto compuesto únicamente por letras, dígitos y espacios, y
-     * reduce los espacios repetidos a uno.
+     * Valida texto de al menos dos caracteres compuesto únicamente por letras,
+     * dígitos y espacios, y reduce los espacios repetidos a uno.
      *
      * @param texto texto que se validará
      * @param campo nombre del campo para el mensaje de error
      * @return texto normalizado, sin espacios en los extremos ni repeticiones
-     * @throws DatoInvalidoException si el texto está vacío o contiene caracteres no permitidos
+     * @throws DatoInvalidoException si el texto tiene menos de dos caracteres o contiene caracteres no permitidos
      */
     public static String validarTextoAlfanumerico(String texto, String campo) {
         String textoValidado = validarTextoObligatorio(texto, campo);
@@ -112,6 +116,10 @@ public final class Validador {
                     || textoNormalizado.charAt(textoNormalizado.length() - 1) != ' ') {
                 textoNormalizado.append(caracter);
             }
+        }
+        if (textoNormalizado.length() < 2) {
+            throw new DatoInvalidoException("El campo " + campo
+                    + " debe tener al menos 2 caracteres. Se ingresó: '" + texto + "'");
         }
         return textoNormalizado.toString();
     }
@@ -238,12 +246,32 @@ public final class Validador {
         if (texto == null || texto.isBlank()) {
             throw new FechaInvalidaException("La fecha es obligatoria. Use el formato DD-MM-YYYY.");
         }
+        if (texto.contains("/") || texto.contains(".")) {
+            throw new FechaInvalidaException(
+                    "Use guiones (-) como separador, por ejemplo 20-12-2008. Se ingresó: '" + texto + "'");
+        }
         try {
             return LocalDate.parse(texto.trim(), FORMATO_FECHA);
         } catch (DateTimeParseException e) {
+            if (tieneFormatoFecha(texto.trim())) {
+                throw new FechaInvalidaException(
+                        "La fecha '" + texto + "' no existe en el calendario.", e);
+            }
             throw new FechaInvalidaException(
                     "La fecha '" + texto + "' no es válida. Use una fecha real con el formato DD-MM-YYYY.", e);
         }
+    }
+
+    private static boolean tieneFormatoFecha(String texto) {
+        if (texto.length() != 10 || texto.charAt(2) != '-' || texto.charAt(5) != '-') {
+            return false;
+        }
+        for (int i = 0; i < texto.length(); i++) {
+            if (i != 2 && i != 5 && (texto.charAt(i) < '0' || texto.charAt(i) > '9')) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
