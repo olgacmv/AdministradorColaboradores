@@ -10,7 +10,11 @@ Java 21 (Eclipse Temurin), Maven, IntelliJ IDEA, Git y GitHub.
 
 ## Cómo ejecutar
 
-Abrir el proyecto en IntelliJ con JDK 21 y ejecutar `app.Main`. Primero se muestran los casos de prueba automáticos (1 a 39) y luego el menú interactivo, con 6 colaboradores precargados (2 de ellos inactivos).
+Abrir el proyecto en IntelliJ con JDK 21. Ejecutar `app.Main` abre directamente el menú interactivo, con 6 colaboradores precargados (2 de ellos inactivos). Ejecutar `app.CasosDePrueba` muestra por consola los 39 casos de prueba.
+
+## Pruebas automáticas
+
+Las pruebas JUnit 5 están en `src/test/java`. Ejecútalas con clic derecho en `src/test/java` > **Run 'All Tests'**, o desde la terminal con `mvn test`.
 
 ## Menú
 
@@ -27,7 +31,9 @@ Abrir el proyecto en IntelliJ con JDK 21 y ejecutar `app.Main`. Primero se muest
 ```text
 src/main/java/
 ├── app/
-│   ├── Main.java                         # Ejecuta los casos de demostración y abre el menú.
+│   ├── Main.java                         # Inicia el menú interactivo.
+│   ├── DatosDeEjemplo.java               # Crea la empresa con colaboradores de ejemplo.
+│   ├── CasosDePrueba.java                # Ejecuta los 39 casos de prueba por consola.
 │   ├── Menu.java                         # Implementa el menú interactivo de consola.
 │   └── DemostracionErrores.java           # Expone ejemplos de errores y su manejo.
 ├── colaboradores/
@@ -74,6 +80,8 @@ src/main/java/
 Jerarquía: `RuntimeException` ← `ExcepcionNegocio` (abstracta) ← `DatoInvalidoException`, `FechaInvalidaException`, `RutInvalidoException`, `ColaboradorInactivoException`, `ColaboradorNoEncontradoException` y `RutDuplicadoException`.
 
 El menú usa `try/catch` con capturas específicas y `finally` cuando corresponde. No usa `catch (Exception e)`; ese tipo de captura aparece solo en `DemostracionErrores` con fines demostrativos. `DemostracionErrores` también distingue errores sintácticos, de tipos y lógicos.
+
+El menú lee todos los datos con un único método genérico `leer(mensaje, validación)`, que recibe la validación como lambda y repite la pregunta mientras se lance una `ExcepcionNegocio`.
 
 ## Librería reutilizada
 

@@ -7,12 +7,14 @@ import colaboradores.Empresa;
 import colaboradores.Genero;
 import colaboradores.RutDuplicadoException;
 import excepciones.DatoInvalidoException;
+import excepciones.ExcepcionNegocio;
 import excepciones.FechaInvalidaException;
 import excepciones.RutInvalidoException;
 import excepciones.Validador;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.Function;
 
 /**
  * Menú de consola para administrar los colaboradores de una empresa.
@@ -96,100 +98,60 @@ public class Menu {
         System.out.println("5. Salir");
     }
 
-    private String leerTexto(String mensaje) {
+    /**
+     * Repite la pregunta hasta que la validación no lance una excepción de negocio.
+     * La validación se recibe como lambda o referencia a método.
+     *
+     * @param mensaje mensaje que se mostrará antes de leer
+     * @param validacion validación que se aplicará al texto ingresado
+     * @param <T> tipo del valor validado
+     * @return valor validado
+     */
+    private <T> T leer(String mensaje, Function<String, T> validacion) {
         while (true) {
             System.out.print(mensaje);
             try {
-                return Validador.validarTextoObligatorio(scanner.nextLine(), "texto");
-            } catch (DatoInvalidoException e) {
+                return validacion.apply(scanner.nextLine());
+            } catch (ExcepcionNegocio e) {
                 System.out.println("Error: " + e.getMessage());
             }
         }
     }
 
     private String leerSoloLetras(String mensaje, String campo) {
-        while (true) {
-            System.out.print(mensaje);
-            try {
-                return Validador.validarSoloLetras(scanner.nextLine(), campo);
-            } catch (DatoInvalidoException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-        }
+        return leer(mensaje, texto -> Validador.validarSoloLetras(texto, campo));
     }
 
     private String leerAlfanumerico(String mensaje, String campo) {
-        while (true) {
-            System.out.print(mensaje);
-            try {
-                return Validador.validarTextoAlfanumerico(scanner.nextLine(), campo);
-            } catch (DatoInvalidoException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-        }
+        return leer(mensaje, texto -> Validador.validarTextoAlfanumerico(texto, campo));
     }
 
     private int leerEnteroPositivo(String mensaje, String campo) {
-        while (true) {
-            System.out.print(mensaje);
-            try {
-                return Validador.parsearEnteroPositivo(scanner.nextLine(), campo);
-            } catch (DatoInvalidoException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-        }
+        return leer(mensaje, texto -> Validador.parsearEnteroPositivo(texto, campo));
     }
 
     private LocalDate leerFecha(String mensaje) {
-        while (true) {
-            System.out.print(mensaje);
-            try {
-                LocalDate fecha = Validador.parsearFecha(scanner.nextLine());
-                if (fecha.isAfter(LocalDate.now())) {
-                    throw new FechaInvalidaException("La fecha no puede ser futura.");
-                }
-                return fecha;
-            } catch (FechaInvalidaException e) {
-                System.out.println("Error: " + e.getMessage());
+        return leer(mensaje, texto -> {
+            LocalDate fecha = Validador.parsearFecha(texto);
+            if (fecha.isAfter(LocalDate.now())) {
+                throw new FechaInvalidaException("La fecha no puede ser futura.");
             }
-        }
+            return fecha;
+        });
     }
 
     private Genero leerGenero() {
-        while (true) {
-            System.out.println("Seleccione género: 1. Masculino  2. Femenino  3. Otro");
-            System.out.print("Opción: ");
-            try {
-                int opcion = Validador.parsearEntero(scanner.nextLine(), "opción de género");
-                return Genero.desdeOpcion(opcion);
-            } catch (DatoInvalidoException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-        }
+        return leer("Seleccione género: 1. Masculino  2. Femenino  3. Otro"
+                        + System.lineSeparator() + "Opción: ",
+                texto -> Genero.desdeOpcion(Validador.parsearEntero(texto, "opción de género")));
     }
 
     private String leerRut(String mensaje) {
-        while (true) {
-            System.out.print(mensaje);
-            try {
-                return Validador.validarRut(scanner.nextLine());
-            } catch (DatoInvalidoException e) {
-                System.out.println("Error: " + e.getMessage());
-            } catch (RutInvalidoException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-        }
+        return leer(mensaje, Validador::validarRut);
     }
 
     private boolean leerSiNo(String mensaje) {
-        while (true) {
-            System.out.print(mensaje);
-            try {
-                return Validador.parsearSiNo(scanner.nextLine());
-            } catch (DatoInvalidoException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-        }
+        return leer(mensaje, Validador::parsearSiNo);
     }
 
     private void ingresarColaborador() {
