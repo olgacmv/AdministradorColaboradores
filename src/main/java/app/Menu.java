@@ -96,17 +96,6 @@ public class Menu {
         System.out.println("5. Salir");
     }
 
-    private String leerTexto(String mensaje) {
-        while (true) {
-            System.out.print(mensaje);
-            try {
-                return Validador.validarTextoObligatorio(scanner.nextLine(), "texto");
-            } catch (DatoInvalidoException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-        }
-    }
-
     private String leerSoloLetras(String mensaje, String campo) {
         while (true) {
             System.out.print(mensaje);

@@ -10,7 +10,7 @@ Java 21 (Eclipse Temurin), Maven, IntelliJ IDEA, Git y GitHub.
 
 ## Cómo ejecutar
 
-Abrir el proyecto en IntelliJ con JDK 21 y ejecutar `app.Main`. Primero se muestran los casos de prueba automáticos (1 a 39) y luego el menú interactivo, con 6 colaboradores precargados (2 de ellos inactivos).
+Abrir el proyecto en IntelliJ con JDK 21. Ejecutar `app.Main` abre directamente el menú interactivo, con 6 colaboradores precargados (2 de ellos inactivos). Ejecutar `app.CasosDePrueba` muestra por consola los 39 casos de prueba.
 
 ## Menú
 
@@ -27,7 +27,9 @@ Abrir el proyecto en IntelliJ con JDK 21 y ejecutar `app.Main`. Primero se muest
 ```text
 src/main/java/
 ├── app/
-│   ├── Main.java                         # Ejecuta los casos de demostración y abre el menú.
+│   ├── Main.java                         # Inicia el menú interactivo.
+│   ├── DatosDeEjemplo.java               # Crea la empresa con colaboradores de ejemplo.
+│   ├── CasosDePrueba.java                # Ejecuta los 39 casos de prueba por consola.
 │   ├── Menu.java                         # Implementa el menú interactivo de consola.
 │   └── DemostracionErrores.java           # Expone ejemplos de errores y su manejo.
 ├── colaboradores/
