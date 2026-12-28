@@ -12,6 +12,10 @@ Java 21 (Eclipse Temurin), Maven, IntelliJ IDEA, Git y GitHub.
 
 Abrir el proyecto en IntelliJ con JDK 21. Ejecutar `app.Main` abre directamente el menú interactivo, con 6 colaboradores precargados (2 de ellos inactivos). Ejecutar `app.CasosDePrueba` muestra por consola los 39 casos de prueba.
 
+## Pruebas automáticas
+
+Las pruebas JUnit 5 están en `src/test/java`. Ejecútalas con clic derecho en `src/test/java` > **Run 'All Tests'**, o desde la terminal con `mvn test`.
+
 ## Menú
 
 | Opción                  | Qué pide | Qué muestra o realiza |
