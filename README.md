@@ -81,6 +81,8 @@ Jerarquía: `RuntimeException` ← `ExcepcionNegocio` (abstracta) ← `DatoInval
 
 El menú usa `try/catch` con capturas específicas y `finally` cuando corresponde. No usa `catch (Exception e)`; ese tipo de captura aparece solo en `DemostracionErrores` con fines demostrativos. `DemostracionErrores` también distingue errores sintácticos, de tipos y lógicos.
 
+El menú lee todos los datos con un único método genérico `leer(mensaje, validación)`, que recibe la validación como lambda y repite la pregunta mientras se lance una `ExcepcionNegocio`.
+
 ## Librería reutilizada
 
 Se reutilizó la librería excepciones desarrollada en la Evaluación 3 (proyecto AppCuentaCorriente), tal como fue diseñada para ser reutilizada en otros proyectos. En el examen final se adaptó el formato de fecha a DD-MM-YYYY y se agregaron la validación y el formato del RUT chileno, `validarTextoAlfanumerico`, `parsearSiNo` y `formatearMonto`.
